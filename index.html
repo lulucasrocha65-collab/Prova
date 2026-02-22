@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formulário Staff</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #111827;
+    color: white;
+}
+
+.topo {
+    position: fixed;
+    top: 10px;
+    right: 15px;
+    background: #dc2626;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 700px;
+    margin: 80px auto;
+    background: #1f2937;
+    padding: 25px;
+    border-radius: 15px;
+}
+
+input, textarea {
+    width: 100%;
+    margin-top: 5px;
+    margin-bottom: 15px;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+}
+
+button {
+    padding: 10px;
+    width: 100%;
+    border-radius: 8px;
+    border: none;
+    background: #2563eb;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+.painel {
+    display: none;
+    margin-top: 20px;
+    background: #0f172a;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.candidato {
+    background: #374151;
+    padding: 8px;
+    margin-top: 5px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.respostas {
+    margin-top: 15px;
+    background: #1e293b;
+    padding: 10px;
+    border-radius: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="topo" onclick="abrirPainel()">Área de Avaliação</div>
+
+<div class="container">
+
+<h2>Formulário para Staff</h2>
+
+<form id="formulario">
+
+<label>Nome do Discord:</label>
+<input type="text" id="nome" required>
+
+<label>1. O que você faria para ajudar no servidor?</label>
+<textarea id="p1" required></textarea>
+
+<label>2. O que faria sendo Staff?</label>
+<textarea id="p2" required></textarea>
+
+<label>3. O que faria sendo ADM?</label>
+<textarea id="p3" required></textarea>
+
+<label>4. O que faria no Discord?</label>
+<textarea id="p4" required></textarea>
+
+<label>5. Se um superior te insultasse?</label>
+<textarea id="p5" required></textarea>
+
+<label>6. Se players desrespeitassem?</label>
+<textarea id="p6" required></textarea>
+
+<label>7. Se tivesse bug?</label>
+<textarea id="p7" required></textarea>
+
+<button type="submit">Enviar</button>
+
+</form>
+
+<div class="painel" id="painel">
+<h3>Painel de Avaliação</h3>
+<div id="lista"></div>
+<div class="respostas" id="respostas"></div>
+<button onclick="fecharPainel()">Fechar Painel</button>
+</div>
+
+</div>
+
+<script>
+
+const form = document.getElementById("formulario");
+
+form.addEventListener("submit", function(e){
+    e.preventDefault();
+
+    const candidato = {
+        nome: document.getElementById("nome").value,
+        respostas: [
+            p1.value,
+            p2.value,
+            p3.value,
+            p4.value,
+            p5.value,
+            p6.value,
+            p7.value
+        ]
+    };
+
+    let lista = JSON.parse(localStorage.getItem("candidatos")) || [];
+    lista.push(candidato);
+    localStorage.setItem("candidatos", JSON.stringify(lista));
+
+    alert("Formulário enviado!");
+    form.reset();
+});
+
+function abrirPainel(){
+    const senha = prompt("Digite a senha:");
+    if(senha === "dono123"){
+        document.getElementById("painel").style.display = "block";
+        carregarLista();
+    } else {
+        alert("Senha incorreta!");
+    }
+}
+
+function fecharPainel(){
+    document.getElementById("painel").style.display = "none";
+}
+
+function carregarLista(){
+    const listaDiv = document.getElementById("lista");
+    listaDiv.innerHTML = "";
+    const lista = JSON.parse(localStorage.getItem("candidatos")) || [];
+
+    lista.forEach((item, index) => {
+        const div = document.createElement("div");
+        div.className = "candidato";
+        div.innerText = item.nome;
+        div.onclick = function(){
+            mostrarRespostas(index);
+        };
+        listaDiv.appendChild(div);
+    });
+}
+
+function mostrarRespostas(index){
+    const lista = JSON.parse(localStorage.getItem("candidatos"));
+    const respostasDiv = document.getElementById("respostas");
+    respostasDiv.innerHTML = "";
+
+    lista[index].respostas.forEach((resp, i) => {
+        respostasDiv.innerHTML += "<p><b>Pergunta " + (i+1) + ":</b><br>" + resp + "</p>";
+    });
+}
+
+</script>
+
+</body>
+</html>
